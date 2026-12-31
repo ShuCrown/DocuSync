@@ -1,0 +1,17 @@
+.git
+.claude
+.history
+.wrangler
+node_modules
+dist
+dist-node
+landing
+src-tauri/target
+worker/node_modules
+worker/.wrangler
+worker/dist-node
+.env
+.env.*
+.dev.vars
+*.log
+._*
