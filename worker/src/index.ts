@@ -356,6 +356,7 @@ app.post('/api/account/bind', async (c) => {
     await sendBindEmail(c.env, normalizedEmail, code)
   } catch (err) {
     console.error('[bind] Failed to send email:', err)
+    await c.env.DB.prepare('DELETE FROM verification_codes WHERE id = ?').bind(codeId).run()
     return c.json({ error: '邮件发送失败，请稍后重试' }, 502)
   }
 
@@ -500,6 +501,7 @@ app.post('/api/account/login', async (c) => {
     await sendRecoveryEmail(c.env, normalizedEmail, code)
   } catch (err) {
     console.error('[login] Failed to send email:', err)
+    await c.env.DB.prepare('DELETE FROM verification_codes WHERE id = ?').bind(codeId).run()
     return c.json({ error: '邮件发送失败，请稍后重试' }, 502)
   }
 

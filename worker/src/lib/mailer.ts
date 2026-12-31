@@ -3,14 +3,12 @@ interface MailEnv {
   MAIL_SERVICE_KEY?: string
 }
 
-async function send(env: MailEnv, to: string, subject: string, html: string) {
-  if (!env.MAIL_SERVICE_URL) {
-    console.log(`[mailer] MAIL_SERVICE_URL not set, logging instead`)
-    console.log(`[mailer] Email to ${to}: ${subject}`)
-    return
-  }
+/** Send via the shared Node mail-service, using the same contract as SnapTag. */
+async function send(env: MailEnv, to: string, subject: string, html: string): Promise<void> {
+  const url = env.MAIL_SERVICE_URL
+  if (!url) throw new Error('MAIL_SERVICE_NOT_CONFIGURED')
 
-  const res = await fetch(`${env.MAIL_SERVICE_URL}/send`, {
+  const res = await fetch(url.replace(/\/$/, '') + '/send', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -20,9 +18,9 @@ async function send(env: MailEnv, to: string, subject: string, html: string) {
   })
 
   if (!res.ok) {
-    const text = await res.text()
-    console.error(`[mailer] Failed to send email: ${res.status} ${text}`)
-    throw new Error('Failed to send verification email')
+    const detail = (await res.text()).slice(0, 200)
+    console.error(`[mailer] Failed to send email: ${res.status} ${detail}`)
+    throw new Error(`MAIL_SERVICE_FAILED:${res.status}:${detail}`)
   }
 }
 
